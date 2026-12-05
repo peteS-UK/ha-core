@@ -469,7 +469,9 @@ async def library_payload(
 
 def media_source_content_filter(item: BrowseMedia) -> bool:
     """Content filter for media sources."""
-    return item.media_content_type.startswith("audio/")
+    return item.media_content_type.startswith(
+        "audio/"
+    ) or item.media_content_id.startswith(f"media-source://{DOMAIN}/")
 
 
 async def generate_playlist(

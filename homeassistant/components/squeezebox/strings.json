@@ -250,6 +250,18 @@
     "load_url_failed": {
       "message": "Failed to load media URL {media_id} with command {cmd}."
     },
+    "media_source_invalid_item": {
+      "message": "Invalid Lyrion Music Server media item."
+    },
+    "media_source_player_required": {
+      "message": "Lyrion Music Server library items can only be played on a Squeezebox player."
+    },
+    "media_source_unavailable": {
+      "message": "Lyrion Music Server is unavailable."
+    },
+    "media_source_wrong_server": {
+      "message": "The selected Squeezebox player is connected to a different Lyrion Music Server."
+    },
     "next_track_failed": {
       "message": "Failed to skip to the next track."
     },

@@ -64,6 +64,7 @@ from .const import (
 )
 from .coordinator import SqueezeBoxPlayerUpdateCoordinator
 from .entity import SqueezeboxEntity
+from .media_source import parse_identifier
 from .util import safe_library_call
 
 if TYPE_CHECKING:
@@ -566,7 +567,23 @@ class SqueezeBoxMediaPlayerEntity(SqueezeboxEntity, MediaPlayerEntity):
         else:
             cmd = "play"
 
-        if media_source.is_media_source_id(media_id):
+        if media_id.startswith(f"media-source://{DOMAIN}/"):
+            try:
+                item = media_source.MediaSourceItem.from_uri(
+                    self.hass, media_id, self.entity_id
+                )
+                entry_id, media_type, media_id = parse_identifier(item.identifier)
+            except ValueError as err:
+                raise ServiceValidationError(
+                    translation_domain=DOMAIN,
+                    translation_key="media_source_invalid_item",
+                ) from err
+            if entry_id != self.coordinator.config_entry.entry_id:
+                raise ServiceValidationError(
+                    translation_domain=DOMAIN,
+                    translation_key="media_source_wrong_server",
+                )
+        elif media_source.is_media_source_id(media_id):
             media_type = MediaType.MUSIC
             play_item = await media_source.async_resolve_media(
                 self.hass, media_id, self.entity_id
@@ -662,6 +679,13 @@ class SqueezeBoxMediaPlayerEntity(SqueezeboxEntity, MediaPlayerEntity):
         query: SearchMediaQuery,
     ) -> SearchMedia:
         """Search the media player."""
+
+        if query.media_content_id and media_source.is_media_source_id(
+            query.media_content_id
+        ):
+            return await media_source.async_search_media(
+                self.hass, query.media_content_id, query
+            )
 
         _valid_type_list = [
             key
